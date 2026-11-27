@@ -49,7 +49,7 @@ Requires Node.js 18+:
 npm test
 ```
 
-This runs 530 unit and DOM smoke tests (`tests/engine.test.js`, `tests/dom-smoke.test.js`, and `tests/narrative-lab.test.js`) via `node --test`.
+This runs 532 unit, security, static integrity and DOM smoke tests across `tests/*.test.js` via `node --test`.
 
 ### 2. Play in a browser
 

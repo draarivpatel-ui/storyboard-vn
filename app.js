@@ -311,7 +311,12 @@
 
     function normalizeAssetPath(relPath) {
       if (!relPath) return '';
-      if (relPath.indexOf('game/') === 0 || relPath.indexOf('/') === 0 || relPath.indexOf('http') === 0) {
+      /* Script-defined art must stay same-origin. A pasted script must not
+         turn the stage into a beacon for an external or scheme-relative URL. */
+      if (/^(?:[A-Za-z][A-Za-z0-9+.-]*:)?\/\//.test(relPath) || /^[A-Za-z][A-Za-z0-9+.-]*:/.test(relPath)) {
+        return '';
+      }
+      if (relPath.indexOf('game/') === 0 || relPath.indexOf('/') === 0) {
         return relPath;
       }
       return 'game/' + relPath;

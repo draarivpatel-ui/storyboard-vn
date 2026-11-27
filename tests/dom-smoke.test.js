@@ -654,6 +654,23 @@ test('App controller: Play this script button launches edited script in play scr
   assert.equal(env.doc.getElementById('dialogue-text').textContent, 'Custom inspector script line.');
 });
 
+
+test('SECURITY REGRESSION: a pasted script cannot load external image URLs', function () {
+  const hostile = [
+    'image evil = "https://example.invalid/track.svg"',
+    'label start:',
+    '    scene evil',
+    '    "External art probe."',
+    '    return',
+    ''
+  ].join('\n');
+  const env = buildMockEnv({ script: hostile });
+  env.app.startNewGame();
+  assert.equal(env.app.state.screen, 'play');
+  assert.equal(env.doc.getElementById('stage-bg').children.length, 0);
+  assert.equal(env.doc.getElementById('dialogue-text').textContent, 'External art probe.');
+});
+
 test('App controller: pointer parallax updates CSS custom properties when enabled', function () {
   const env = buildMockEnv();
   env.win.dispatchPointer(360, 225);

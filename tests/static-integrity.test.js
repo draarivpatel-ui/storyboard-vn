@@ -180,3 +180,12 @@ test('static integrity: print and keyboard focus stylesheets exist', () => {
   assert.match(css, /@media[^{}]*\bprint\b/i);
   assert.ok(css.includes(':focus-visible'), ':focus-visible rule missing');
 });
+
+test('static integrity: a strict CSP is declared without inline script or unsafe network access', () => {
+  const meta = pageTags.find((tag) => tag.tag === 'meta' && tag.attrs['http-equiv'] === 'Content-Security-Policy');
+  assert.ok(meta, 'Content-Security-Policy meta tag missing');
+  for (const required of ["default-src 'self'", "script-src 'self'", "object-src 'none'", "base-uri 'none'", "connect-src 'self'"]) {
+    assert.ok(meta.attrs.content.includes(required), 'CSP missing ' + required);
+  }
+  assert.equal(/\bunsafe-inline\b|\bunsafe-eval\b|\bdata:|\*|https?:\/\//.test(meta.attrs.content.replace(/img-src\s+'self'\s+data:/, '')), false);
+});
