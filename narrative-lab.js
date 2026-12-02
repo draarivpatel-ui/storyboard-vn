@@ -849,14 +849,23 @@
     var endings = buildEndingStats(audit.analysis, enumeration);
     var pivots = analyzePivots(enumeration, audit.analysis);
 
-    if (!has(proofCache, scriptKey)) {
-      var payload = proofPayload(source, audit.analysis, endings, pivots, enumeration);
-      proofCache[scriptKey] = {
-        payload: payload,
-        digest: digestOfPayload(payload)
+    var proof;
+    if (cacheable) {
+      if (!has(proofCache, scriptKey)) {
+        var cachedPayload = proofPayload(source, audit.analysis, endings, pivots, enumeration);
+        proofCache[scriptKey] = {
+          payload: cachedPayload,
+          digest: digestOfPayload(cachedPayload)
+        };
+      }
+      proof = proofCache[scriptKey];
+    } else {
+      var freshPayload = proofPayload(source, audit.analysis, endings, pivots, enumeration);
+      proof = {
+        payload: freshPayload,
+        digest: digestOfPayload(freshPayload)
       };
     }
-    var proof = proofCache[scriptKey];
     var result = {
       ok: enumeration.error === null,
       error: enumeration.error,

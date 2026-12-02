@@ -757,6 +757,26 @@ test('analyzeStory: tamperProof default mutation increments playthroughs', funct
   assert.equal(Lab.verifyProof(forged).ok, false);
 });
 
+test('analyzeStory: capped custom analyses never reuse the default proof payload', function () {
+  Lab.clearProofCache();
+  const src = Lab.miniBranchScript();
+  const cappedFirst = Lab.analyzeStory(src, { maxPaths: 1 });
+  assert.equal(cappedFirst.enumeration.truncated, true);
+  assert.equal(cappedFirst.proof.payload.totals.truncated, true);
+  assert.equal(cappedFirst.proof.payload.totals.playthroughs, 1);
+
+  const full = Lab.analyzeStory(src);
+  assert.equal(full.enumeration.truncated, false);
+  assert.equal(full.proof.payload.totals.truncated, false);
+  assert.equal(full.proof.payload.totals.playthroughs, 2);
+
+  const cappedAgain = Lab.analyzeStory(src, { maxPaths: 1 });
+  assert.equal(cappedAgain.enumeration.truncated, true);
+  assert.equal(cappedAgain.proof.payload.totals.truncated, true);
+  assert.equal(cappedAgain.proof.payload.totals.playthroughs, 1);
+  Lab.clearProofCache();
+});
+
 /* ------------------------------------------------------------------ */
 /* 10. In-page deterministic self-test runner                            */
 /* ------------------------------------------------------------------ */

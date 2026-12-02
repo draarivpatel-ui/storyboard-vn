@@ -671,6 +671,35 @@ test('SECURITY REGRESSION: a pasted script cannot load external image URLs', fun
   assert.equal(env.doc.getElementById('dialogue-text').textContent, 'External art probe.');
 });
 
+test('SECURITY REGRESSION: script art cannot escape the game asset directory', function () {
+  const hostile = [
+    'image badparent = "../outside.svg"',
+    'image badnested = "images/../../outside.svg"',
+    'image badabsolute = "/outside.svg"',
+    'image badencoded = "images/%2e%2e/outside.svg"',
+    'image good = "images/mira_body.svg"',
+    'label start:',
+    '    show badparent',
+    '    show badnested',
+    '    show badabsolute',
+    '    show badencoded',
+    '    show good',
+    '    "Asset boundary probe."',
+    '    return',
+    ''
+  ].join('\n');
+  const env = buildMockEnv({ script: hostile });
+  env.app.startNewGame();
+  const sprites = env.doc.getElementById('stage-sprites').children;
+  assert.equal(sprites.length, 5);
+  const images = [];
+  sprites.forEach(function (actor) {
+    actor.children.forEach(function (img) { images.push(img.src); });
+  });
+  assert.deepEqual(images, ['game/images/mira_body.svg']);
+  assert.equal(env.doc.getElementById('dialogue-text').textContent, 'Asset boundary probe.');
+});
+
 test('App controller: pointer parallax updates CSS custom properties when enabled', function () {
   const env = buildMockEnv();
   env.win.dispatchPointer(360, 225);

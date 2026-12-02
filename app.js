@@ -310,16 +310,27 @@
     }
 
     function normalizeAssetPath(relPath) {
-      if (!relPath) return '';
-      /* Script-defined art must stay same-origin. A pasted script must not
-         turn the stage into a beacon for an external or scheme-relative URL. */
+      if (typeof relPath !== 'string' || relPath.length === 0) return '';
+      /* Script-defined art must stay inside the same-origin game directory.
+         External URLs beaconed pasted scripts out before; traversal and
+         percent-encoded dot segments can otherwise escape that directory. */
       if (/^(?:[A-Za-z][A-Za-z0-9+.-]*:)?\/\//.test(relPath) || /^[A-Za-z][A-Za-z0-9+.-]*:/.test(relPath)) {
         return '';
       }
-      if (relPath.indexOf('game/') === 0 || relPath.indexOf('/') === 0) {
-        return relPath;
+      if (relPath.indexOf('%') !== -1 || relPath.indexOf('\\') !== -1 || /[\u0000-\u001f\u007f]/.test(relPath)) {
+        return '';
       }
-      return 'game/' + relPath;
+      if (relPath.charAt(0) === '/') return '';
+      var rel = relPath.indexOf('game/') === 0 ? relPath.slice('game/'.length) : relPath;
+      var parts = rel.split('/');
+      var safe = [];
+      for (var i = 0; i < parts.length; i++) {
+        var part = parts[i];
+        if (part === '' || part === '.') continue;
+        if (part === '..') return '';
+        safe.push(part);
+      }
+      return safe.length ? 'game/' + safe.join('/') : '';
     }
 
     function sceneKeyFromBg(bgName) {
@@ -374,8 +385,10 @@
         actor.setAttribute('data-at', sp.at || 'center');
         var layers = sp.layers && sp.layers.length > 0 ? sp.layers : [];
         layers.forEach(function (layerPath) {
+          var safeLayer = normalizeAssetPath(layerPath);
+          if (!safeLayer) return;
           var lImg = doc.createElement('img');
-          lImg.src = normalizeAssetPath(layerPath);
+          lImg.src = safeLayer;
           lImg.alt = '';
           lImg.width = 520;
           lImg.height = 900;
