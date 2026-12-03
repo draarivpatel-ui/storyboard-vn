@@ -2,7 +2,7 @@
 
 **The Glass Meridian** is a branching visual novel in six scenes and four endings, built as a reference project around Hack Club Storyboard (it is not an entry, see the next section). It is written in authentic Ren'Py 8 script (`game/script.rpy`) and ships with a zero-dependency JavaScript Ren'Py subset parser, deterministic story runtime, and narrative story-graph reachability verifier (`engine.js`) so the exact same story runs both on the web and in the desktop Ren'Py 8 launcher.
 
-Live Web Edition: `https://aariv.me/storyboard-vn/`
+Live Web Edition: `https://aariv.xyz/storyboard-vn/`
 
 ## Architecture notes
 
