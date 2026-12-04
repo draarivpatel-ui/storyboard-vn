@@ -54,6 +54,22 @@
       <div class="menu-panel">
         <h1 id="menu-title" class="menu-title">The Glass Meridian</h1>
         <p class="menu-lede">A lens that has to be set once a century, a storm a day early, and three keepers who each remember how you treated them.</p>
+        <section class="menu-proof" aria-labelledby="judge-demo-title">
+          <div class="judge-copy">
+            <p class="judge-kicker">Live verifier proof</p>
+            <h2 id="judge-demo-title">Branching visual novels can ship endings no player can reach, so this menu proves the whole story graph before play.</h2>
+          </div>
+          <button type="button" class="btn btn-primary judge-run" id="judge-demo-run" aria-describedby="judge-demo-detail">Run 30s Judge Demo</button>
+          <div class="judge-card" id="judge-demo-card" role="status" aria-live="polite" data-state="idle">
+            <span class="judge-state" id="judge-demo-state">Verifier ready</span>
+            <strong id="judge-demo-headline">4 endings await proof</strong>
+            <p id="judge-demo-detail">One click runs the real parser, DAG reachability audit, ending proof, and SHA-256 digest.</p>
+            <ul class="judge-endings" id="judge-demo-endings" aria-label="Judge demo ending results">
+              <li>Awaiting live audit</li>
+            </ul>
+            <code class="judge-digest" id="judge-demo-digest">sha-256 pending</code>
+          </div>
+        </section>
         <nav aria-label="Main menu">
           <ol class="menu-index">
             <li>

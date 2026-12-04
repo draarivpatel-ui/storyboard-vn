@@ -224,6 +224,63 @@
       }
     }
 
+    function setJudgeDemoText(id, value) {
+      var el = byId(id);
+      if (el) el.textContent = value;
+    }
+
+    function setJudgeDemoState(stateName) {
+      var card = byId('judge-demo-card');
+      if (card) card.setAttribute('data-state', stateName);
+    }
+
+    function renderJudgeDemoEndings(rep) {
+      var list = byId('judge-demo-endings');
+      if (!list) return;
+      list.innerHTML = '';
+      rep.endings.forEach(function (ending) {
+        var item = doc.createElement('li');
+        item.className = ending.reachable ? 'ok' : 'bad';
+        item.textContent = ending.title + ': ' + (ending.reachable ? 'reachable' : 'unreachable');
+        list.appendChild(item);
+      });
+    }
+
+    function runJudgeDemo() {
+      var button = byId('judge-demo-run');
+      if (button) button.disabled = true;
+      setJudgeDemoState('running');
+      setJudgeDemoText('judge-demo-state', 'Running live proof');
+      setJudgeDemoText('judge-demo-headline', 'Auditing the real story graph');
+      setJudgeDemoText('judge-demo-detail', 'The browser parser and DAG reachability lab are checking endings, paths, deadlocks, and proof integrity.');
+      try {
+        if (!Lab) throw new Error('reachability lab did not load');
+        var source = state.canonicalSource || state.activeSource || '';
+        if (!source) throw new Error('story script is still loading');
+        var rep = Lab.analyzeStory(source);
+        if (!rep || !rep.proof || !rep.proof.payload) throw new Error('proof payload was not produced');
+        state.lab.report = rep;
+        var reachable = rep.endings.filter(function (ending) { return ending.reachable; }).length;
+        var verified = Lab.verifyProof(rep.proof);
+        var totals = rep.proof.payload.totals;
+        var passed = rep.ok && reachable === rep.endings.length && totals.deadEnds === 0 && verified.ok && !totals.truncated;
+        setJudgeDemoState(passed ? 'pass' : 'attention');
+        setJudgeDemoText('judge-demo-state', passed ? 'Proof passed' : 'Proof needs review');
+        setJudgeDemoText('judge-demo-headline', reachable + ' of ' + rep.endings.length + ' endings reachable | ' + totals.deadEnds + ' deadlocks');
+        setJudgeDemoText('judge-demo-detail', totals.playthroughs + ' playthroughs enumerated across ' + totals.labelCount + ' labels and ' + totals.edgeCount + ' graph edges; sha-256 verification ' + (verified.ok ? 'passed' : 'failed') + '.');
+        setJudgeDemoText('judge-demo-digest', rep.proof.digest);
+        renderJudgeDemoEndings(rep);
+      } catch (err) {
+        setJudgeDemoState('error');
+        setJudgeDemoText('judge-demo-state', 'Demo error');
+        setJudgeDemoText('judge-demo-headline', 'The proof could not finish');
+        setJudgeDemoText('judge-demo-detail', err && err.message ? err.message : String(err));
+        setJudgeDemoText('judge-demo-digest', 'sha-256 unavailable');
+      } finally {
+        if (button) button.disabled = false;
+      }
+    }
+
     function showScreen(name) {
       stopAutoAndSkip();
       stopTypewriter(true);
@@ -1918,6 +1975,9 @@
     }
 
     function bindEvents() {
+      var judgeDemoButton = byId('judge-demo-run');
+      if (judgeDemoButton) judgeDemoButton.addEventListener('click', runJudgeDemo);
+
       doc.querySelectorAll('[data-action]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var action = btn.getAttribute('data-action');
@@ -2285,7 +2345,8 @@
       toggleMapDrawer: toggleMapDrawer,
       runInspectorAudit: runInspectorAudit,
       switchInspectorTab: switchInspectorTab,
-      wipeAllProgress: wipeAllProgress
+      wipeAllProgress: wipeAllProgress,
+      runJudgeDemo: runJudgeDemo
     };
 
     return init();

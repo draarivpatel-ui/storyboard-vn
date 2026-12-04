@@ -11,12 +11,12 @@ The Glass Meridian is a branching Ren'Py 8 visual novel whose exact script runs 
 
 ## 60-second judge demo script
 
-- **0:00-0:10** Open the live demo. The main menu shows **New Expedition**, **Ending Gallery**, **Script & Story Graph Inspector**, and **State-Space & Reachability Lab**. Click **New Expedition** and advance with Space to the first choice.
-- **0:10-0:20** Choose **"Offer to help her log the morning tide."** Point out the layered harbor stage, Mira's character art, and the typewriter dialogue. Open **Map** from the dock to show live `trust_score`, `calibration_drift`, and `lens_unlocked` gauges beside the story graph.
-- **0:20-0:32** Return to **Menu**, then open **Script & Story Graph Inspector**. The textarea contains the real Ren'Py source. Show the **Audit**, **Graph**, and **Endings** tabs; the audit reruns as the source is edited.
-- **0:32-0:45** Return to the menu and open **State-Space & Reachability Lab**. Point to the playthrough count and the table columns for **Ending**, **Reachable**, **Shortest**, **Paths**, **Share**, `trust_score`, `calibration_drift`, and `lens_unlocked`.
-- **0:45-0:55** Use **Verify / tamper demo** in **Audited export**; the status reports a clean SHA-256 match and catches the forged payload. Then select an ending row and click **Step shortest route** to replay the provably shortest choice sequence as the finale.
-- **0:55-1:00** Close on the key differentiator: the same `game/script.rpy` played in the browser also opens as a desktop Ren'Py 8 project.
+- **0:00-0:12** Open the live demo and click **Run 30s Judge Demo** on the main menu. The live card runs the real parser, DAG reachability audit, ending proof, and SHA-256 verifier, then reports **4 of 4 endings reachable** and **0 deadlocks** with the full proof digest.
+- **0:12-0:22** Click **New Expedition** and advance with Space to the first choice. Choose **"Offer to help her log the morning tide."** Point out the layered harbor stage, Mira's character art, and the typewriter dialogue. Open **Map** from the dock to show live `trust_score`, `calibration_drift`, and `lens_unlocked` gauges beside the story graph.
+- **0:22-0:34** Return to **Menu**, then open **Script & Story Graph Inspector**. The textarea contains the real Ren'Py source. Show the **Audit**, **Graph**, and **Endings** tabs; the audit reruns as the source is edited.
+- **0:34-0:47** Return to the menu and open **State-Space & Reachability Lab**. Point to the playthrough count and the table columns for **Ending**, **Reachable**, **Shortest**, **Paths**, **Share**, `trust_score`, `calibration_drift`, and `lens_unlocked`.
+- **0:47-0:56** Use **Verify / tamper demo** in **Audited export**; the status reports a clean SHA-256 match and catches the forged payload. Then select an ending row and click **Step shortest route** to replay the provably shortest choice sequence as the finale.
+- **0:56-1:00** Close on the key differentiator: the same `game/script.rpy` played in the browser also opens as a desktop Ren'Py 8 project.
 
 ## Inspiration
 
@@ -48,6 +48,7 @@ State-space analysis also needed careful boundaries. The archive menu intentiona
 - Implemented a browser Ren'Py subset parser and deterministic runtime with no external runtime dependencies.
 - Added a live script inspector with audit, graph, endings, editing, reset, copy, and play controls.
 - Added a reachability lab with enumerated playthroughs, shortest-route replay, pivot analysis, proof exports, self-tests, and tamper detection.
+- Added an above-the-fold **Run 30s Judge Demo** button that proves all four endings reachable with zero deadlocks before the first playthrough.
 - Kept all artwork local and procedural, with a strict CSP and no runtime CDN dependency.
 - Documented verification through `README.md`, `NOTES.md`, and the deterministic `node:test` suite.
 
